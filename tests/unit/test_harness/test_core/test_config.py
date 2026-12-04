@@ -325,6 +325,12 @@ class TestSearchConfig:
         assert cfg.tavily_api_key == "tvly-test"
         assert cfg.serpapi_api_key == "serp-test"
 
+    def test_keenable_key_is_optional(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.delenv("KEENABLE_API_KEY", raising=False)
+        assert SearchConfig(provider="keenable").keenable_api_key is None
+        monkeypatch.setenv("KEENABLE_API_KEY", "keen_test")
+        assert SearchConfig(provider="keenable", keenable_api_key="").keenable_api_key == "keen_test"
+
 
 class TestResolveConfigHelpers:
     def test_resolve_llm_config(self) -> None:
