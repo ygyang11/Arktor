@@ -53,9 +53,10 @@ memory:
 
 # --- Search ---
 search:
-  provider: "tavily"            # "tavily" | "serpapi"
+  provider: "tavily"            # "tavily" | "serpapi" | "keenable"
   tavily_api_key: ""            # Tavily API key (Free credits, Request at: https://app.tavily.com/)
   serpapi_api_key: ""           # SerpAPI key (Free credits, Request at: https://serpapi.com/)
+  keenable_api_key: ""          # Keenable API key (optional: provider "keenable" also works without a key; keys from https://app.keenable.ai/console/api-keys)
 
 # --- Document Parsing ---
 document_parser:
