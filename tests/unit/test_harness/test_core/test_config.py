@@ -23,7 +23,8 @@ from agent_harness.core.config import (
 
 
 class TestLLMConfig:
-    def test_defaults(self) -> None:
+    def test_defaults(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.delenv("ARKTOR_LLM_BASE_URL", raising=False)
         cfg = LLMConfig()
         assert cfg.provider == "openai"
         assert cfg.model == "gpt-4o"
@@ -262,6 +263,7 @@ class TestHarnessConfig:
             "tracing:\n"
             "  enabled: false\n"
         )
+        monkeypatch.delenv("ARKTOR_TRACING_ENABLED", raising=False)
         monkeypatch.setenv("ARKTOR_LLM_MODEL", "env-model")
 
         cfg = HarnessConfig.load(path, env_override=True)
@@ -423,6 +425,8 @@ def test_env_priority(tmp_path, monkeypatch, value):
 def test_load_explicit_defaults_false_and_invalid_global_unchanged(tmp_path, monkeypatch):
     path = tmp_path / 'config.yaml'
     path.write_text('llm:\n  provider: anthropic\n  model: yaml-model\n  temperature: 1.5\nverbose: true\ntracing:\n  enabled: true\n')
+    monkeypatch.delenv('ARKTOR_LLM_PROVIDER', raising=False)
+    monkeypatch.delenv('ARKTOR_LLM_API_KEY', raising=False)
     monkeypatch.setenv('ARKTOR_LLM_MODEL', 'env-model')
     monkeypatch.setenv('ARKTOR_LLM_TEMPERATURE', '0.7')
     monkeypatch.setenv('ARKTOR_VERBOSE', 'false')
