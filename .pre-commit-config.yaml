@@ -11,6 +11,11 @@ repos:
       - id: check-merge-conflict
       - id: check-added-large-files
         args: [--maxkb=1024]
+        exclude: ^docs/images/rollouts\.gif$
+      - id: check-added-large-files
+        name: Check README demo size
+        files: ^docs/images/rollouts\.gif$
+        args: [--maxkb=6400]
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.15.12
