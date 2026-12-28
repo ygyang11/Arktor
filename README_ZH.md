@@ -1,235 +1,98 @@
 <p align="center">
-  <img src="docs/images/banner.png" alt="Arktor" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ygyang11/Arktor/main/docs/images/arktor-dark.svg">
+    <img src="https://raw.githubusercontent.com/ygyang11/Arktor/main/docs/images/arktor.svg" alt="Arktor" width="320">
+  </picture>
 </p>
 
-<h2 align="center">Arktor：面向 CLI 与研究项目的 Agent Harness</h2>
+<p align="center"><strong>在终端使用 Agent，且可扩展它的 Harness。</strong></p>
 
 <p align="center">
-  <a href="https://github.com/ygyang11/Arktor/actions/workflows/ci.yml"><img src="https://github.com/ygyang11/Arktor/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green" alt="许可证：MIT"></a>
-  <a href="README.md"><img src="https://img.shields.io/badge/%F0%9F%93%84_English-click-lightgrey" alt="English"></a>
+  <a href="https://ygyang11.github.io/Arktor/blog/"><img src="https://raw.githubusercontent.com/ygyang11/Arktor/main/docs/images/blog.svg" alt="Blog" height="28"></a>
+  <a href="https://ygyang11.github.io/Arktor/docs/"><img src="https://raw.githubusercontent.com/ygyang11/Arktor/main/docs/images/documentation.svg" alt="Documentation" height="28"></a>
+  <a href="https://github.com/ygyang11/Arktor/blob/main/README.md"><img src="https://raw.githubusercontent.com/ygyang11/Arktor/main/docs/images/english.svg" alt="English" height="28"></a>
 </p>
-
-Arktor 是一个可扩展的 Agent Harness。既可直接通过 **CLI** 使用，
-也可通过 **Python SDK** 进行项目构建和定制 Agent。
 
 <p align="center">
-  <img src="docs/images/cli.png" alt="Arktor 终端界面与命令补全。" width="100%">
+  <img src="https://raw.githubusercontent.com/ygyang11/Arktor/main/docs/images/rollouts.gif" width="100%" alt="Arktor 分析合成的 RL 评估轨迹。两个 checkpoint 相比，11 道题有改善，5 道题出现退化，其中 3 道在测试失败后反复重试，期间没有修改代码。">
 </p>
 
-## 特性
+## 主要特点
 
-### Agent 能力
-
-- **Agent 与工作流。** 提供 ReAct、Plan-and-Execute 和 Conversational Agent，
-  支持 Pipeline、DAG、Router 和 Team 等工作流。
-
-- **工具。** 内置文件操作、终端执行、网页与论文检索和读取、
-  Skill、待办管理及文档解析等工具。
-
-- **任务委派与后台执行。** 通过具有独立上下文的 sub-agent 处理子任务，
-  可分别配置其工具和模型。命令与 sub-agent 均支持后台运行。
-
-### Harness 设计
-
-- **上下文与会话延续。** 支持加载多类指令、压缩上下文、恢复会话与工作状态，
-  通过项目级和全局记忆积累跨会话信息，并支持持续跟踪长期任务目标。
-
-- **执行控制。** 支持审批模式、资源访问规则、工具并发与超时设置等，
-  可选用 Docker sandbox 隔离终端执行。
-
-- **模型与多模态输入。** 支持 OpenAI 兼容服务、Anthropic、自定义 endpoint，
-  以及独立的 sub-model 配置；可根据服务商和模型的支持情况输入图片与 PDF。
-
-- **可观测性。** 跟踪工具执行与 token 用量，通过 Hook 接入生命周期事件，
-  并支持 console 与 JSONL tracing。
+- **覆盖跨领域任务。** Arktor 集文件系统操作、终端执行、网页搜索和文献检索于一体，支持针对专业工作流程扩展工具。
+- **持续推进长时程任务。** Arktor 可以拆分任务并委派给子 Agent，在多轮执行中管理上下文，对照目标跨轮推进。
+- **按需介入执行。** 你可以实时了解进展，决定哪些操作需要审批，也可以在执行过程中调整方向或直接动手修改。
+- **基于 Harness 开发。** 使用 Python SDK 开发自己的 Agent，研究和比较不同的 Harness 设计。
 
 ## 快速开始
-
-### 安装
-
-安装或升级 CLI：
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/ygyang11/Arktor/main/scripts/install.sh | sh
 ```
 
-用 `python -m pip install arktor` 安装 SDK，详见[安装与 SDK 用法](docs/usage.md)。从源码安装 CLI 与内置工具：
+### 交互模式
 
-```bash
-git clone https://github.com/ygyang11/Arktor.git
-cd Arktor
-conda create -n arktor python=3.11
-conda activate arktor
-python -m pip install -e ".[cli,app]"
-```
-
-<details>
-<summary>可选依赖</summary>
-
-| 扩展 | 内容 |
-| --- | --- |
-| `cli` | 终端界面依赖。 |
-| `app` | 网页搜索、内容提取与文档解析等工具依赖。 |
-| `sandbox` | 终端隔离执行所需的 Docker 客户端，需运行 Docker daemon。 |
-| `dev` | 测试、代码检查与类型检查工具。 |
-
-</details>
-
-### 配置
-
-将 CLI 配置放在 `~/.arktor/arktor.yaml`，便于在多个项目中复用。
-在仓库根目录执行：
-
-```bash
-mkdir -p ~/.arktor
-cp arktor.example.yaml ~/.arktor/arktor.yaml
-```
-
-如需单独配置某个项目，可在工作目录放置 `arktor.yaml`，CLI 会优先读取此文件。
-
-在 `llm` 下设置模型与凭据。OpenAI 兼容服务使用 `openai`，Anthropic 使用 `anthropic`：
-
-```yaml
-llm:
-  provider: openai
-  model: "__SET_MODEL__"
-  api_key: "__SET_API_KEY__"
-  base_url: "__SET_BASE_URL__"
-```
-
-可用配置见 [arktor.example.yaml](arktor.example.yaml)，
-环境变量见 [.env.example](.env.example)。
-
-## CLI
-
-### 交互式使用
-
-启动交互式会话：
-
-```bash
+```sh
 arktor
 ```
 
-输入任务后，即可在终端跟踪 Agent 的执行过程。使用 `@path` 引入文件、
-`!command` 执行 shell 命令，通过 `AGENTS.md` 或 `CLAUDE.md` 提供项目指令。
+在 `~/.arktor/arktor.yaml` 的 `llm` 下填写模型名称和 API Key，然后重启 Arktor。
 
-| 任务 | 命令 |
-| --- | --- |
-| 查看上下文与用量 | `/context`, `/usage`, `/compact` |
-| 选择模型 | `/model`, `/provider`, `/effort` |
-| 持续推进目标 | `/goal <objective>` |
-| 选择审批模式 | `/permissions` |
-| 规划与审查改动 | `/plan`, `/review`, `/diff` |
-| 管理会话 | `/resume`, `/new` |
+用 `@` 引用文件，用 `!` 执行 Shell 命令。输入 `/` 可查看管理会话、切换模型、规划任务等常用命令。
 
-使用 `/help` 查看全部交互命令。
+### Headless 模式
 
-### 非交互式运行
-
-通过 `-p` 执行任务并在完成后退出：
-
-```bash
-arktor -p "Inspect this repository and summarize its architecture."
+```sh
+arktor -p "审查当前的代码改动，检查是否引入了回归问题。"
 ```
 
-添加 `--output-format json` 可输出 NDJSON，包含执行步骤事件和最终结果。
-使用 `arktor --help` 查看启动选项。
+通过 `-p` 提交任务并获取最终回答，在脚本中也可以逐条读取 JSON 事件。
 
-## Python SDK
+配置方式、CLI 参数和 Python 示例见[使用文档](https://ygyang11.github.io/Arktor/docs/)。
 
-### 构建 Agent
+## 基于 Arktor 开发
 
-使用 SDK 为自己的项目与实验构建 Agent 和工作流。
-以下示例为 Agent 添加一个测量数据汇总工具，并读取上文创建的用户配置：
+### Python SDK
+
+```sh
+pip install 'arktor[app]'
+```
 
 ```python
-import asyncio
-import json
-from pathlib import Path
+from agent_harness import HarnessConfig, ReActAgent
+from agent_app.tools import BUILTIN_TOOLS
 
-from agent_harness import HarnessConfig, ReActAgent, tool
-
-
-@tool
-def summarize_measurements(values: list[float]) -> str:
-    """Summarize numeric measurements.
-
-    Args:
-        values: Measurements to summarize.
-    """
-    if not values:
-        return "No measurements provided."
-    return json.dumps({
-        "count": len(values),
-        "mean": sum(values) / len(values),
-        "min": min(values),
-        "max": max(values),
-    })
-
-
-async def main():
-    agent = ReActAgent(
-        name="analyst",
-        tools=[summarize_measurements],
-        config=HarnessConfig.load(Path.home() / ".arktor" / "arktor.yaml"),
-    )
-    result = await agent.run(
-        "Use summarize_measurements to summarize [1.8, 2.1, 2.0, 2.3]."
-    )
-    print(result.output)
-    print(f"Tokens used: {result.usage.total_tokens}")
-
-
-asyncio.run(main())
+agent = ReActAgent(
+    name="arktor",
+    config=HarnessConfig.load("~/.arktor/arktor.yaml"),
+    tools=BUILTIN_TOOLS,
+)
+result = await agent.run("Summarize the changes since the last release.")
+print(result.output)
 ```
 
-`@tool` 根据类型注解和 docstring 自动生成工具 schema。
-返回的 `AgentResult` 包含最终输出、执行步骤与 token 用量。
+**Examples** · [Coding Agent](https://github.com/ygyang11/Arktor/blob/main/examples/features/coding_demo.py) · [Deep Research](https://github.com/ygyang11/Arktor/blob/main/examples/agents/deep_research.py) · [Multi-Agent](https://github.com/ygyang11/Arktor/blob/main/examples/agents/multi_agent_pipeline.py)
 
-### 组合与扩展
+### 整体架构
 
-Arktor 将 Agent 的核心设计、工具能力与终端交互组织为三个层次：
+在设计 Arktor 时，我们有意将核心 Harness、内置工具和 CLI 分为三层，便于开发独立修改和扩展每一层。
 
-| 包 | 职责 |
+| 包 | 主要职责 |
 | --- | --- |
-| [agent_harness](src/agent_harness/) | 定义 Agent 行为与底层设计的核心抽象与 runtime。 |
-| [agent_app](src/agent_app/) | 为 Agent 提供任务能力的可复用工具与资源。 |
-| [agent_cli](src/agent_cli/) | 将核心机制与工具集成到终端，支持交互式和脚本调用。 |
-
-可以基于现有层次继续构建，也可以按需修改组件及其组合方式。
-可从示例与源码入手，探索自己的方法与实验。
-
-### 示例
-
-示例脚本读取仓库根目录的 `arktor.yaml`。
-如需复用用户配置，运行前将其复制到仓库根目录：
-
-```bash
-cp ~/.arktor/arktor.yaml arktor.yaml
-python examples/agents/react_agent.py
-```
-
-- **Agent 模式：** [ReAct](examples/agents/react_agent.py) 与
-  [Plan-and-Execute](examples/agents/plan_and_execute.py)。
-- **多 Agent 工作流：** [Pipeline 与 DAG](examples/agents/multi_agent_pipeline.py)、
-  [Team](examples/agents/agent_team.py) 与 [Deep Research](examples/agents/deep_research.py)。
-- **工具与状态：** [编程工具](examples/features/coding_demo.py)、
-  [会话](examples/features/session_demo.py)与 [Skill](examples/features/skill_demo.py)。
+| [`agent_harness`](https://github.com/ygyang11/Arktor/tree/main/src/agent_harness) | Agent 循环、上下文管理、工具执行、权限管理等 |
+| [`agent_app`](https://github.com/ygyang11/Arktor/tree/main/src/agent_app) | 文件操作、终端执行、网页搜索、文献检索等内置工具 |
+| [`agent_cli`](https://github.com/ygyang11/Arktor/tree/main/src/agent_cli) | 终端交互、命令处理、Headless 执行等 |
 
 ## 引用
 
-引用 Arktor 时，可使用以下条目或 [CITATION.cff](CITATION.cff)。
+如果你在研究中使用了 Arktor，欢迎引用设计文章 [Designing a General-Purpose Agent Harness](https://ygyang11.github.io/Arktor/blog/)。
 
 ```bibtex
-@software{arktor,
-  author = {{ygyang11}},
-  title  = {Arktor},
-  url    = {https://github.com/ygyang11/Arktor}
+@misc{ygyang2026arktor,
+  author = {ygyang},
+  title  = {{Designing a General-Purpose Agent Harness}},
+  year   = {2026},
+  month  = dec,
+  url    = {https://ygyang11.github.io/Arktor/blog/}
 }
 ```
-
-## 许可证
-
-本项目采用 [MIT License](LICENSE)。
