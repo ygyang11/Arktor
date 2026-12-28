@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en" data-page="docs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Using Arktor · Arktor</title>
+  <script>
+    document.documentElement.classList.add('js')
+    let theme
+    try { theme = localStorage.getItem('arktor.theme') } catch {}
+    document.documentElement.dataset.theme = theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+  </script>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script defer src="../assets/reader.js"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="up" viewBox="0 0 20 20"><path d="M10 18V2M3 9l7-7 7 7"/></symbol>
+<symbol id="down" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 14.4A9 9 0 0 1 9.6 3.3 9 9 0 1 0 20.7 14.4Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12"/></symbol>
+<symbol id="gh" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.55 11.55 0 0 0-3.65 22.5c.57.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.36-3.9-1.36-.51-1.35-1.29-1.7-1.29-1.7-1.05-.73.08-.72.08-.72 1.16.09 1.77 1.2 1.77 1.2 1.04 1.78 2.72 1.27 3.38.97.11-.74.41-1.26.74-1.54-2.56-.3-5.26-1.3-5.26-5.74 0-1.27.45-2.31 1.19-3.13-.12-.29-.51-1.48.11-3.08 0 0 .97-.32 3.18 1.19a10.96 10.96 0 0 1 5.77 0c2.2-1.51 3.17-1.19 3.17-1.19.62 1.6.23 2.79.11 3.08a4.48 4.48 0 0 1 1.19 3.13c0 4.45-2.7 5.44-5.28 5.72.42.37.79 1.08.79 2.18v3.15c0 .32.2.67.79.56A11.55 11.55 0 0 0 12 .7Z"/></symbol>
+</defs></svg>
+
+<a class="skip" href="#text">Skip to content</a>
+<header class="mast">
+  <div class="bar">
+    <a class="brand" href="../blog/index.html" aria-label="Arktor">
+      <img class="light-logo" src="../images/arktor.svg" alt="Arktor" width="461" height="96">
+      <img class="dark-logo" src="../images/arktor-dark.svg" alt="Arktor" width="461" height="96">
+    </a>
+    <nav aria-label="Main">
+      <a href="../blog/index.html">Blog</a>
+      <a href="../docs/index.html" aria-current="page"><span class="long">Documentation</span><span class="short">Docs</span></a>
+    </nav>
+    <div class="utils">
+      <a href="https://github.com/ygyang11/Arktor" aria-label="GitHub"><span class="long">GitHub</span><svg class="short icon" aria-hidden="true"><use href="#gh"/></svg></a>
+      <button id="theme" aria-label="Toggle dark mode"><svg class="icon icon-moon" aria-hidden="true"><use href="#moon"/></svg><svg class="icon icon-sun" aria-hidden="true"><use href="#sun"/></svg></button>
+    </div>
+  </div>
+</header>
+<main>
+  <header class="intro">
+    <h1>Using Arktor</h1>
+  </header>
+  <aside>
+    <button class="toc-trigger" aria-expanded="false" aria-controls="toc">
+      <svg class="icon icon-list" aria-hidden="true"><use href="#list"/></svg><span>Contents</span><svg class="icon icon-down" aria-hidden="true"><use href="#down"/></svg>
+    </button>
+    <nav id="toc" aria-label="Contents">
+      <div class="links">
+        <a class="parent" href="#installation-and-configuration"><span>Install and configure</span></a>
+        <a class="parent" href="#cli"><span>CLI</span></a>
+        <a class="child" href="#interactive"><span>Interactive</span></a>
+        <a class="child" href="#headless"><span>Headless</span></a>
+        <a class="parent" href="#python-sdk"><span>Python SDK</span></a>
+        <a class="child" href="#installation"><span>Installation</span></a>
+        <a class="child" href="#writing-a-custom-tool"><span>Writing a custom tool</span></a>
+      </div>
+    </nav>
+  </aside>
+  <article id="text" tabindex="-1">
+<h2 id="installation-and-configuration"><a href="#installation-and-configuration" class="anchor" aria-label="Link to Installation and configuration"><span aria-hidden="true" class="hash">#</span></a>Installation and configuration</h2>
+<p>Install or update the CLI and start Arktor in your project directory.</p>
+<div class="codebox shell">
+<div class="codehead"><span>sh</span><button class="copy" aria-label="Copy code" title="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#copy"/></svg></button></div>
+<pre tabindex="0"><code><span class="command">curl -fsSL https:/<wbr>/<wbr>raw.githubusercontent.com/<wbr>ygyang11/<wbr>Arktor/<wbr>main/<wbr>scripts/<wbr>install.sh | sh</span>
+<span class="command">arktor</span></code></pre>
+</div>
+<p>In <code>~/.arktor/arktor.yaml</code>, set <code>llm.provider</code> to <code>openai</code> for OpenAI or an OpenAI-compatible service, or to <code>anthropic</code> for Anthropic. Enter your <code>llm.model</code> and <code>llm.api_key</code>, then restart Arktor.</p>
+<p>For project-specific settings, save a copy of the <a href="https://github.com/ygyang11/Arktor/blob/main/arktor.example.yaml">configuration template</a> as <code>arktor.yaml</code> in your project directory. The CLI checks <code>ARKTOR_CONFIG</code> first, then <code>./arktor.yaml</code>, then <code>~/.arktor/arktor.yaml</code>.</p>
+<h2 id="cli"><a href="#cli" class="anchor" aria-label="Link to CLI"><span aria-hidden="true" class="hash">#</span></a>CLI</h2>
+<h3 id="interactive"><a href="#interactive" class="anchor" aria-label="Link to Interactive"><span aria-hidden="true" class="hash">#</span></a>Interactive</h3>
+<p>Run <code>arktor</code> to start a session, <code>arktor -c</code> to continue the latest one, or <code>arktor -r &lt;id&gt;</code> to resume a specific session.</p>
+<p>Reference files and directories with <code>@</code>, run shell commands with <code>!</code>, and type <code>/</code> to browse all available commands. Here are a few common ones.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Slash commands</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sessions</td>
+<td><code>/new</code> · <code>/resume &lt;id&gt;</code></td>
+</tr>
+<tr>
+<td>Model and reasoning effort</td>
+<td><code>/model &lt;name&gt;</code> · <code>/effort &lt;level&gt;</code></td>
+</tr>
+<tr>
+<td>Context and token usage</td>
+<td><code>/context</code> · <code>/usage</code></td>
+</tr>
+<tr>
+<td>Goals and background tasks</td>
+<td><code>/goal &lt;objective&gt;</code> · <code>/tasks</code></td>
+</tr>
+<tr>
+<td>Planning and permissions</td>
+<td><code>/plan</code> · <code>/permissions</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Press <code class="key">Shift+Tab</code> to switch modes.</p>
+<ul>
+<li><strong>Auto</strong> applies permission rules and session grants, then asks about unmatched actions.</li>
+<li><strong>Ask</strong> prompts for each tool call unless a rule denies it.</li>
+<li><strong>YOLO</strong> (default) skips approval checks.</li>
+<li><strong>Plan</strong> lets you discuss an approach before making changes.</li>
+</ul>
+<h3 id="headless"><a href="#headless" class="anchor" aria-label="Link to Headless"><span aria-hidden="true" class="hash">#</span></a>Headless</h3>
+<p>Pass a task with <code>-p</code> to run it from a script and print the final answer.</p>
+<div class="codebox shell">
+<div class="codehead"><span>sh</span><button class="copy" aria-label="Copy code" title="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#copy"/></svg></button></div>
+<pre tabindex="0"><code><span class="command">arktor -p &quot;Summarize the changes since the last release.&quot;</span></code></pre>
+</div>
+<p>With <code>/goal</code>, Arktor can work independently across multiple turns. It checks progress against your objective after each turn and continues until the task is complete or blocked.</p>
+<div class="codebox shell">
+<div class="codehead"><span>sh</span><button class="copy" aria-label="Copy code" title="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#copy"/></svg></button></div>
+<pre tabindex="0"><code><span class="command">arktor -p &quot;/<wbr>goal Fix the failing tests and verify the fixes.&quot; --max-turns 5</span></code></pre>
+</div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--max-steps N</code></td>
+<td>Limit the total number of agent steps across the task.</td>
+</tr>
+<tr>
+<td><code>--max-turns N</code></td>
+<td>Limit completed turns for a <code>/goal</code> run. A turn can include multiple steps.</td>
+</tr>
+<tr>
+<td><code>--output-format json</code></td>
+<td>Write one JSON event per line to standard output.</td>
+</tr>
+<tr>
+<td><code>--record-file PATH</code></td>
+<td>Save model calls, tool calls, and tool results to a new JSONL file.</td>
+</tr>
+</tbody>
+</table></div>
+<p>With JSON output, <code>step</code> events include tool calls and their results. A <code>/goal</code> run also emits <code>goal</code> events with a status and reason. Read the final <code>result</code> event for <code>output</code>, <code>is_error</code>, and <code>session_id</code>.</p>
+<h2 id="python-sdk"><a href="#python-sdk" class="anchor" aria-label="Link to Python SDK"><span aria-hidden="true" class="hash">#</span></a>Python SDK</h2>
+<h3 id="installation"><a href="#installation" class="anchor" aria-label="Link to Installation"><span aria-hidden="true" class="hash">#</span></a>Installation</h3>
+<p>The SDK requires Python 3.11 or later.</p>
+<div class="table packages"><table>
+<thead>
+<tr>
+<th>Install</th>
+<th>Includes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pip install arktor</code></td>
+<td>Core SDK, filesystem tools, and terminal execution</td>
+</tr>
+<tr>
+<td><code>pip install 'arktor[app]'</code></td>
+<td>SDK with the full set of built-in tools</td>
+</tr>
+<tr>
+<td><code>pip install 'arktor[cli,<wbr>app,<wbr>sandbox]'</code></td>
+<td>SDK, all built-in tools, CLI, and Docker sandbox support</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="writing-a-custom-tool"><a href="#writing-a-custom-tool" class="anchor" aria-label="Link to Writing a custom tool"><span aria-hidden="true" class="hash">#</span></a>Writing a custom tool</h3>
+<p>Decorate a Python function with <code>@tool</code> and pass it to <code>ReActAgent</code> in the <code>tools</code> list. Arktor uses the function’s type hints and docstring to generate the tool schema.</p>
+<div class="codebox python">
+<div class="codehead"><span>Python</span><button class="copy" aria-label="Copy code" title="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#copy"/></svg></button></div>
+<pre tabindex="0"><code><span class="hljs-keyword">from</span> importlib.metadata <span class="hljs-keyword">import</span> version
+
+<span class="hljs-keyword">from</span> agent_harness <span class="hljs-keyword">import</span> HarnessConfig, ReActAgent, tool
+
+
+<span class="hljs-meta">@tool</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">package_version</span>(<span class="hljs-params">package: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Return the installed version of a Python package.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">return</span> version(package)
+
+
+agent = ReActAgent(
+    name=<span class="hljs-string">&quot;assistant&quot;</span>,
+    config=HarnessConfig.<span class="hljs-title function_ invoke__">load</span>(<span class="hljs-string">&quot;~/.arktor/arktor.yaml&quot;</span>),
+    tools=[package_version],
+)
+result = <span class="hljs-keyword">await</span> agent.<span class="hljs-title function_ invoke__">run</span>(<span class="hljs-string">&quot;Which version of Arktor is installed?&quot;</span>)
+<span class="hljs-built_in">print</span>(result.<span class="hljs-property">output</span>)</code></pre>
+</div>
+<p><code>await agent.run(prompt)</code> returns an <code>AgentResult</code> with the final answer in <code>output</code>, tool calls and observations in <code>steps</code>, and token counts in <code>usage</code>.</p>
+  </article>
+  <footer>
+    <a class="other" href="../blog/index.html">Blog</a>
+    <a class="top" href="#top">Back to top <svg class="icon icon-up" aria-hidden="true"><use href="#up"/></svg></a>
+  </footer>
+</main>
+<div id="notice" role="status"></div>
+</body>
+</html>

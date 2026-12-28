@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en" data-page="blog">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Designing a General-Purpose Agent Harness · Arktor</title>
+  <script>
+    document.documentElement.classList.add('js')
+    let theme
+    try { theme = localStorage.getItem('arktor.theme') } catch {}
+    document.documentElement.dataset.theme = theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+  </script>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script defer src="../assets/reader.js"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="up" viewBox="0 0 20 20"><path d="M10 18V2M3 9l7-7 7 7"/></symbol>
+<symbol id="down" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 14.4A9 9 0 0 1 9.6 3.3 9 9 0 1 0 20.7 14.4Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12"/></symbol>
+<symbol id="gh" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.55 11.55 0 0 0-3.65 22.5c.57.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.36-3.9-1.36-.51-1.35-1.29-1.7-1.29-1.7-1.05-.73.08-.72.08-.72 1.16.09 1.77 1.2 1.77 1.2 1.04 1.78 2.72 1.27 3.38.97.11-.74.41-1.26.74-1.54-2.56-.3-5.26-1.3-5.26-5.74 0-1.27.45-2.31 1.19-3.13-.12-.29-.51-1.48.11-3.08 0 0 .97-.32 3.18 1.19a10.96 10.96 0 0 1 5.77 0c2.2-1.51 3.17-1.19 3.17-1.19.62 1.6.23 2.79.11 3.08a4.48 4.48 0 0 1 1.19 3.13c0 4.45-2.7 5.44-5.28 5.72.42.37.79 1.08.79 2.18v3.15c0 .32.2.67.79.56A11.55 11.55 0 0 0 12 .7Z"/></symbol>
+</defs></svg>
+
+<a class="skip" href="#text">Skip to content</a>
+<header class="mast">
+  <div class="bar">
+    <a class="brand" href="../blog/index.html" aria-label="Arktor">
+      <img class="light-logo" src="../images/arktor.svg" alt="Arktor" width="461" height="96">
+      <img class="dark-logo" src="../images/arktor-dark.svg" alt="Arktor" width="461" height="96">
+    </a>
+    <nav aria-label="Main">
+      <a href="../blog/index.html" aria-current="page">Blog</a>
+      <a href="../docs/index.html"><span class="long">Documentation</span><span class="short">Docs</span></a>
+    </nav>
+    <div class="utils">
+      <a href="https://github.com/ygyang11/Arktor" aria-label="GitHub"><span class="long">GitHub</span><svg class="short icon" aria-hidden="true"><use href="#gh"/></svg></a>
+      <button id="theme" aria-label="Toggle dark mode"><svg class="icon icon-moon" aria-hidden="true"><use href="#moon"/></svg><svg class="icon icon-sun" aria-hidden="true"><use href="#sun"/></svg></button>
+    </div>
+  </div>
+</header>
+<main>
+  <header class="intro">
+    <h1>Designing a <span>General-Purpose</span> <span>Agent Harness</span></h1>
+    <div class="byline"><a href="https://github.com/ygyang11" rel="author">ygyang</a><span class="dot" aria-hidden="true"></span><time datetime="2026-12">December 2026</time></div>
+  </header>
+  <aside>
+    <button class="toc-trigger" aria-expanded="false" aria-controls="toc">
+      <svg class="icon icon-list" aria-hidden="true"><use href="#list"/></svg><span>Contents</span><svg class="icon icon-down" aria-hidden="true"><use href="#down"/></svg>
+    </button>
+    <nav id="toc" aria-label="Contents">
+      <div class="contents">Contents</div>
+      <div class="links">
+        <a class="parent" href="#designing-tools-across-domains"><span class="toc-number" aria-hidden="true">01</span><span>Designing Tools Across Domains</span></a>
+        <a class="parent" href="#guiding-the-model-s-next-action"><span class="toc-number" aria-hidden="true">02</span><span>Guiding the Model’s Next Action</span></a>
+        <a class="parent" href="#making-progress-on-long-horizon-tasks"><span class="toc-number" aria-hidden="true">03</span><span>Making Progress on Long-Horizon Tasks</span></a>
+        <a class="parent" href="#keeping-humans-in-the-loop"><span class="toc-number" aria-hidden="true">04</span><span>Keeping Humans in the Loop</span></a>
+        <a class="parent" href="#supporting-evaluation-and-training"><span class="toc-number" aria-hidden="true">05</span><span>Supporting Evaluation and Training</span></a>
+        <a class="parent" href="#the-future-of-the-agent-harness"><span class="toc-number" aria-hidden="true">06</span><span>The Future of the Agent Harness</span></a>
+      </div>
+    </nav>
+  </aside>
+  <article id="text" tabindex="-1">
+<p>I started building Arktor in March 2026 because I thought agents would change the way we work.&#8288;<sup class="footnote-ref"><a role="doc-noteref" aria-label="Reference 1" href="#fn1" id="fnref1">[1]</a></sup></p>
+<p>Take something as familiar as reading a paper. By the time I understand a single number in a results table, I may have read the evaluation code and run a small experiment of my own. I’d like an agent to be able to follow that question wherever it leads.</p>
+<p>Over the past year, as I’ve been building Arktor into a general-purpose agent harness, I’ve kept coming back to one question.</p>
+<blockquote>
+<p>Which capabilities should a general-purpose harness give the model up front, and how much of the work should it take on as a task unfolds?</p>
+</blockquote>
+<p>Suppose the model has found a bug and knows how to fix it. What does it still have to get right to make the edit?</p>
+<p>In Claude Code, the model can give <code>Edit</code> the original text and its replacement. If the model asks to change one occurrence and the text appears twice, the tool refuses the edit. The model can include a few more lines to identify the right occurrence.&#8288;<sup class="footnote-ref"><a role="doc-noteref" aria-label="Reference 2" href="#fn2" id="fnref2">[2]</a></sup></p>
+<p>In Codex, the model can describe several changes in one call to <code>apply_patch</code>. The same patch can fix the implementation and add a regression test in another file. The model supplies the context needed to locate each change.&#8288;<sup class="footnote-ref"><a role="doc-noteref" aria-label="Reference 3" href="#fn3" id="fnref3">[3]</a></sup></p>
+<p>In mini-SWE-agent, the model works through Bash.&#8288;<sup class="footnote-ref"><a role="doc-noteref" aria-label="Reference 4" href="#fn4" id="fnref4">[4]</a></sup> It can write a short script to make the same edits. For that script to stop on an ambiguous match, the model has to anticipate the ambiguity and include the check itself.</p>
+<p>All three interfaces let the model make the same edit. They differ in which checks the model has to perform for itself.</p>
+<p>Now suppose the tests fail and the model tries several fixes. In mini-SWE-agent, each attempt and its result are appended to the history the model sees at the next step. Pi provides just four tools by default, yet it also manages how much of that history stays in context. As the context window fills up, Pi summarizes older exchanges and keeps recent ones in full.&#8288;<sup class="footnote-ref"><a role="doc-noteref" aria-label="Reference 5" href="#fn5" id="fnref5">[5]</a></sup></p>
+<p><strong>The size of the toolset and the amount of work the harness takes on between model calls are two separate design choices.</strong></p>
+<p>The same model can approach the same task quite differently depending on the design of the harness. I’ll draw on my experience building Arktor to explore which choices shape that behavior and why.</p>
+<h2 id="designing-tools-across-domains"><a href="#designing-tools-across-domains" class="anchor" aria-label="Link to Designing Tools Across Domains"><span aria-hidden="true" class="hash">#</span></a>Designing Tools Across Domains</h2>
+<blockquote>
+<p>Which capabilities are common across tasks, and which deserve dedicated support?</p>
+</blockquote>
+<p>Across domains, agents often need to run programs, work with files, and retrieve information from external sources. The case for a dedicated tool grows stronger when the model repeatedly has to write the same code or check the same conditions.</p>
+<p><strong>Terminal.</strong> A shell gives the model access to programs already available in its environment. It can run an existing evaluation script or write a few lines of code to compare results across runs.</p>
+<p><strong>FileSystem.</strong> The shell can handle most file operations. For the ones that recur across tasks, Arktor also provides three pairs of tools. <em>Explore</em> is for listing directories and reading files, <em>Search</em> for finding files by path or content, and <em>Develop</em> for creating and editing files.</p>
+<p><strong>Web.</strong> <code>web_search</code> returns titles, snippets, and URLs so the model can select pages to read. Given a URL, <code>web_fetch</code> retrieves the page and extracts its main text.</p>
+<p><strong>Paper.</strong> Researchers and engineers often need to survey the literature on a topic. A web search can return several pages about a single paper, from its project page to blog posts discussing its findings. Narrowing the search by author or date can take multiple rounds of refining queries, following links, and checking individual papers.</p>
+<p><code>paper_search</code> lets the model query scholarly databases directly, using fields such as author, title, and date. It returns structured records with abstracts and paper IDs. Given a paper ID, <code>paper_fetch</code> retrieves detailed metadata or the full text.</p>
+<p><strong>Document Parser.</strong> I originally designed <code>document_parser</code> so that text-only models could work with PDFs and images. Even when a multimodal model can read a document directly, a well-engineered parser can extract text and tables faster, more reliably, and at lower cost.</p>
+<p>To help a researcher compare evaluation protocols across papers, the agent can search the resulting Markdown files and read only the relevant passages.</p>
+<p><strong>Skill.</strong> Sometimes the model has all the tools it needs but could use guidance on how to combine them. <code>skill_tool</code> loads a skill’s instructions and lists the scripts, examples, and references that come with it.</p>
+<blockquote>
+<p>Once we know which capabilities to provide, how much work should a single tool call do?</p>
+</blockquote>
+<p>Combining several operations into one tool call changes when the model gets to see an intermediate result and decide what to do next.</p>
+<p>Anthropic suggests looking through execution traces for sequences of tool calls that could be combined.&#8288;<sup class="footnote-ref"><a role="doc-noteref" aria-label="Reference 6" href="#fn6" id="fnref6">[6]</a></sup> If the model simply passes the output of one call to the next, combining them saves a round of inference. Yet even when two calls almost always occur together, the model may still need the first result to decide how to proceed.</p>
+<p>What matters is <strong>whether the intermediate result could change the model’s next decision</strong>. A tool can follow a branching sequence of steps as long as clear rules determine which path to take. If the model needs to weigh the result against the user’s goal before deciding how to proceed, the call should return at that point.</p>
+<p>Arktor keeps <code>paper_search</code> and <code>paper_fetch</code> separate so the model can read the abstracts and decide whether to retrieve a paper, refine the query, or stop. Once the model requests the full text, <code>paper_fetch</code> locates and parses the PDF in a single call.</p>
+<h2 id="guiding-the-model-s-next-action"><a href="#guiding-the-model-s-next-action" class="anchor" aria-label="Link to Guiding the Model’s Next Action"><span aria-hidden="true" class="hash">#</span></a>Guiding the Model’s Next Action</h2>
+<h3 id="building-the-model-s-context"><a href="#building-the-model-s-context" class="anchor" aria-label="Link to Building the Model’s Context"><span aria-hidden="true" class="hash">#</span></a>Building the Model’s Context</h3>
+<blockquote>
+<p>What does the model need to know before each decision?</p>
+</blockquote>
+<p>The harness has to decide how specific the guidance should be and when the model needs to see it.</p>
+<p><strong>System Prompt</strong></p>
+<p>“Verify your work” leaves the model to decide what counts as success. “Run the entire test suite after every edit” ignores the scope of the change. Arktor’s default system prompt asks the model to <strong>check the result against the user’s original request</strong> and choose checks proportionate to the risk.</p>
+<p>The prompt has five main sections. Their contents depend on the available tools and the working environment.</p>
+<ul>
+<li><strong>Intro.</strong> This section defines the agent’s role and asks it to base its conclusions on evidence. The agent should understand the request, choose an approach, act, verify the result, and report back.</li>
+<li><strong>Guidelines.</strong> The model should read files before editing them, preserve the user’s changes, and ask before taking actions that are hard to reverse or affect shared resources.</li>
+<li><strong>Tools.</strong> This section explains when to use each tool and when to avoid it. It also describes how to choose among tools with overlapping capabilities.</li>
+<li><strong>Skills.</strong> Names and short descriptions let the model decide which workflows apply. It can then call <code>skill_tool</code> to load the relevant instructions.</li>
+<li><strong>Instructions.</strong> Project conventions can affect the very first command the model runs. The system prompt therefore includes both global instructions and project guidance from files such as <code>AGENTS.md</code>.</li>
+</ul>
+<p><strong>Context Assembly</strong></p>
+<p>The first entry in <code>messages</code> is the system prompt. Tool names, descriptions, and argument schemas go in a separate <code>tools</code> field. The remaining messages follow in this order.</p>
+<ul>
+<li><strong>Memory.</strong> The model sees an up-to-date index of global and project memories. Each entry gives a name, description, and path so the model can read the full text on demand.</li>
+<li><strong>Runtime Context.</strong> Each request includes the current working directory, operating system, shell, and date.</li>
+<li><strong>Conversation History.</strong> User messages, model responses, tool calls, and results appear in chronological order.</li>
+<li><strong>Reminders.</strong> While Plan mode is active, each request ends with a reminder to explore without making changes. A warning about repeated tool calls appears only on the next request.</li>
+</ul>
+<p>When a prompt cache requires an exact prefix match, only the text before the first difference between requests can be reused.&#8288;<sup class="footnote-ref"><a role="doc-noteref" aria-label="Reference 7" href="#fn7" id="fnref7">[7]</a></sup> The cost of changing a piece of context depends in part on <strong>how much unchanged text comes after it</strong>. A one-line change to the memory index can break the shared prefix before the conversation begins. Appending a Plan mode reminder can leave the entire history reusable.</p>
+<h3 id="feedback-from-the-environment"><a href="#feedback-from-the-environment" class="anchor" aria-label="Link to Feedback from the Environment"><span aria-hidden="true" class="hash">#</span></a>Feedback from the Environment</h3>
+<blockquote>
+<p>What changed in the environment? What did the model learn about it, and can it act on that feedback?</p>
+</blockquote>
+<p>Suppose a tool writes a file and execution stops before it reports back. The conversation may contain a call with no corresponding result. When Arktor prepares the next request, it marks the result as missing. A model that assumes the write failed may try it again. A model that knows the outcome is uncertain has a reason to check the file first.</p>
+<p>Even when a tool runs successfully and reports back, the harness still has to decide how to present the result. Tool granularity determines how much work a single call does. Feedback granularity determines which results the model sees and in how much detail. A single call can search an entire repository yet show the model only the first match.</p>
+<p>The SWE-agent authors compared three search interfaces using GPT-4 Turbo on the 300 tasks in SWE-bench Lite.&#8288;<sup class="footnote-ref"><a role="doc-noteref" aria-label="Reference 8" href="#fn8" id="fnref8">[8]</a></sup> With only shell commands available for search, the agent resolved 15.7% of the tasks.</p>
+<ul>
+<li><strong>Iterative search.</strong> The interface opened the first match in context. The authors observed the model calling <code>next</code> repeatedly, sometimes spending much of its budget on a single search. The resolution rate fell to <strong>12.0%</strong>.</li>
+<li><strong>Summarized search.</strong> The interface listed each file and its match count. The model could choose which file to open, and the tool suggested narrowing the query when there were too many matches. The resolution rate rose to <strong>18.0%</strong>.</li>
+</ul>
+<p>Showing one match at a time encourages the model to inspect the next one. Grouping matches by file encourages it to decide where to look first. Yet a file path and a count reveal little about what matched.</p>
+<p>Arktor’s <code>grep_files</code> reports the total number of matching lines and files, then shows a page of excerpts with paths and line numbers. If a search for <code>Client</code> reveals the class definition, the model can open the file at that line. If it sees mostly constructor calls, it can narrow the query to <code>class Client</code>.</p>
+<p>The way a tool presents its results can guide the model’s behavior implicitly. A tool can also make that guidance explicit. <code>read_file</code> supplies the next offset when there’s more to read. When an edit matches several locations, <code>edit_file</code> suggests providing more surrounding text or explicitly replacing all occurrences. <code>paper_search</code> reminds the model to request additional metadata only when a required field is missing.</p>
+<p>Beyond the content of tool feedback, behavioral guidance can also be built into the execution loop. For example, <code>LoopDetector</code> detects repeated tool calls and progressively intervenes, from suggesting a different approach to terminating the turn.</p>
+<h2 id="making-progress-on-long-horizon-tasks"><a href="#making-progress-on-long-horizon-tasks" class="anchor" aria-label="Link to Making Progress on Long-Horizon Tasks"><span aria-hidden="true" class="hash">#</span></a>Making Progress on Long-Horizon Tasks</h2>
+<p>Longer tasks give the agent more work to coordinate and more information to carry forward.</p>
+<h3 id="organizing-and-sustaining-work"><a href="#organizing-and-sustaining-work" class="anchor" aria-label="Link to Organizing and Sustaining Work"><span aria-hidden="true" class="hash">#</span></a>Organizing and Sustaining Work</h3>
+<blockquote>
+<p>As the task evolves, how should the agent organize the work and keep it moving?</p>
+</blockquote>
+<p><strong>Task Planning.</strong> The model rarely knows every step of a long task in advance. As new information comes in, it can use <code>todo_write</code> to add tasks, revise their order, and track progress. The task list gives the model and the user a shared view of what remains to be done.</p>
+<p><strong>Subagents.</strong> Delegation works well when the main agent can act on the findings and supporting evidence without retracing the investigation. With <code>sub_agent</code>, the main agent specifies what evidence to bring back. The subagent conducts the investigation in a separate context with tools suited to its role.</p>
+<p><strong>Background Execution.</strong> When the agent has other work it can do while waiting for a result, it can run a command, parse a document, or delegate a task in the background. The harness delivers the result before the model’s next step. If the turn has already ended, the harness can start another one.</p>
+<p><strong>A turn can end before the work is finished. The work can finish before the user’s goal is met.</strong></p>
+<p>The model may have missed a requirement when it made the plan. Asked to test both valid and invalid inputs, it could test only valid inputs and still check off every item on its list.</p>
+<p>When a user sets a goal with <code>/goal</code>, Arktor stores the original goal separately so it survives context compression intact. Once the turn ends and the agent has processed any background results, a separate model call extracts the requirements from the original goal and checks each one against the conversation and tool results. It then confirms completion, identifies a blocker, or tells the main agent what to do next.</p>
+<h3 id="managing-context-over-time"><a href="#managing-context-over-time" class="anchor" aria-label="Link to Managing Context Over Time"><span aria-hidden="true" class="hash">#</span></a>Managing Context Over Time</h3>
+<blockquote>
+<p>As information accumulates, what should stay in context, and what can the model recover when it needs it?</p>
+</blockquote>
+<p>A detailed tool result may be essential to one decision and unnecessary for most of the steps that follow. When a few long outputs take up much of the context, setting them aside can free enough space to keep the rest of the conversation intact.</p>
+<p>Lindenbauer et al. tested five model configurations with SWE-agent on SWE-bench Verified. Masking older tool outputs while retaining the actions that produced them was competitive with summarization in both cost and task success.&#8288;<sup class="footnote-ref"><a role="doc-noteref" aria-label="Reference 9" href="#fn9" id="fnref9">[9]</a></sup></p>
+<ul>
+<li><strong>Pruning.</strong> The model may still need to verify an exact value or revisit an error message. In saved sessions, Arktor archives long tool outputs from older exchanges and keeps the original call in context alongside a path to the full result.</li>
+<li><strong>Summarization.</strong> If the history is still too long, Arktor summarizes older exchanges. What matters in those exchanges depends on how the task has evolved, so the model writing the summary also sees the recent conversation. The prompt asks it to capture the user’s goal, explain key decisions, and record what the agent has tried and what still needs to be done.</li>
+<li><strong>Trimming.</strong> If the request still exceeds the token budget, the harness gives priority to recent messages and keeps tool calls together with their results.</li>
+</ul>
+<p>In a saved session, each summary points back to the exchanges it replaces. The summary can preserve the reason for a decision while the archive preserves the evidence behind it.</p>
+<p><strong>Memory.</strong> Some information remains useful long after a task is complete. User preferences, project decisions, and lessons learned from earlier work can all shape how the agent approaches future tasks.</p>
+<p>Claude Code, Codex, and Arktor differ in how they divide the responsibility for maintaining these memories. In Arktor, the model decides what to remember, while a dedicated <code>memory_tool</code> handles organization and indexing.</p>
+<p><strong>Resume.</strong> Resuming a task involves two levels of continuity. At the model level, the agent needs enough context to decide how to proceed. At the harness level, the system must restore the execution state, including tool state and session permissions.</p>
+<h2 id="keeping-humans-in-the-loop"><a href="#keeping-humans-in-the-loop" class="anchor" aria-label="Link to Keeping Humans in the Loop"><span aria-hidden="true" class="hash">#</span></a>Keeping Humans in the Loop</h2>
+<p>An agent harness also has to work for the person on the other side of the terminal. I often switch to something else after handing a task to an agent. By the time I return, the agent may have made a decision I want to revisit.</p>
+<blockquote>
+<p>How can users follow the agent’s progress and intervene when necessary?</p>
+</blockquote>
+<p>Dhanorkar and colleagues interviewed 17 experienced developers about how they supervised software agents. Some participants described glancing at the agent’s work occasionally or waiting until the end to review the result.&#8288;<sup class="footnote-ref"><a role="doc-noteref" aria-label="Reference 10" href="#fn10" id="fnref10">[10]</a></sup></p>
+<p><strong>Task Progress.</strong> A user returning to the terminal should be able to tell what the agent is working on and how far it has progressed without reading through the entire conversation.</p>
+<p>Arktor streams the model’s responses in Markdown. For tool calls, the terminal shows the tool name and key arguments, summarizes the result, and selectively expands details based on the type of operation.</p>
+<p>For a shell command, the exit code and the last line of output often suffice. For a task list, the terminal shows the current task alongside completed and pending items.</p>
+<p><strong>User Interaction.</strong> Users can add context to the conversation, run commands themselves, and adjust how the agent works.</p>
+<ul>
+<li><strong>Text.</strong> The terminal supports multiline editing. When users paste long blocks of code or logs, the input area shows a compact placeholder. The message retains the full text and its formatting.</li>
+<li><strong>Files and Attachments.</strong> Users can reference files and directories with <code>@</code> and attach images and PDFs to their messages.</li>
+<li><strong>Shell Commands.</strong> Prefixing a command with <code>!</code> runs it directly in the shell. The command and its output enter the conversation, so the agent can pick up where the user left off.</li>
+<li><strong>Slash Commands.</strong> Users can manage sessions, configure the model, switch execution modes, and control tasks, among other things.</li>
+</ul>
+<p><strong>Approval.</strong> Codex has long supported full access. Claude Code took a more cautious approach, initially asking users to approve commands and file edits by default. Even its newer Auto mode uses a classifier that can block proposed actions.</p>
+<p>Arktor’s Auto mode offers a middle ground through resource-aware approvals. Users can approve a single call or grant the same tool permission for the rest of the session, limited to a path, a host, or a command name.</p>
+<p><strong>Mode.</strong> Users can switch between Ask, Auto, and YOLO to control when tool calls require approval. Plan mode lets them agree on an approach with the agent before implementation while keeping the current approval policy in place.</p>
+<p><strong>Adjusting Execution.</strong> Users can interrupt the current turn to redirect the agent. Foreground execution stops, and any edits already made remain on disk.</p>
+<p>When the user sends the next message, Arktor alerts the model to changes in tracked files. If a file has changed since the agent last read or wrote it, <code>edit_file</code> requires the agent to read it again before editing.</p>
+<h2 id="supporting-evaluation-and-training"><a href="#supporting-evaluation-and-training" class="anchor" aria-label="Link to Supporting Evaluation and Training"><span aria-hidden="true" class="hash">#</span></a>Supporting Evaluation and Training</h2>
+<p>Arktor provides a headless CLI and a Python SDK for running tasks in evaluation and training environments.</p>
+<p>To see how these choices affect performance over a complete task, we compared Arktor with other widely used harnesses while holding the model fixed.</p>
+<p>The evaluation covered SWE-bench, Terminal-Bench, and a benchmark we designed in-house. Across these tests, Arktor’s overall performance was on par with the other harnesses.</p>
+<p>For training, we keep a separate trajectory for each agent, pairing each action with the context the model saw at that step.</p>
+<h2 id="the-future-of-the-agent-harness"><a href="#the-future-of-the-agent-harness" class="anchor" aria-label="Link to The Future of the Agent Harness"><span aria-hidden="true" class="hash">#</span></a>The Future of the Agent Harness</h2>
+<p>If the way a model interacts with its environment remains the same, I think there is a limit to how much we can improve an agent’s performance through harness design alone. As the harness matures, the focus may gradually shift toward improving the user experience. More capable models may also need fewer specialized tools and less guidance during execution.</p>
+<p>Full-duplex models are already changing how agents interact with their environment. MiniCPM-o 4.5 uses time-division multiplexing to interleave audio and video inputs with the model’s output. At the start of each time slice, the model takes in new observations and decides whether to keep listening or speak.&#8288;<sup class="footnote-ref"><a role="doc-noteref" aria-label="Reference 11" href="#fn11" id="fnref11">[11]</a></sup> DuplexOne extends this approach by unifying listening, speaking, and tool use in a single policy.&#8288;<sup class="footnote-ref"><a role="doc-noteref" aria-label="Reference 12" href="#fn12" id="fnref12">[12]</a></sup> OpenAI’s Skydive combines streaming inference with real-time computer control, allowing users to guide the agent as it works.&#8288;<sup class="footnote-ref"><a role="doc-noteref" aria-label="Reference 13" href="#fn13" id="fnref13">[13]</a></sup></p>
+<p>One direction worth exploring is how soon new input can influence a response. A model could, for instance, process incoming audio or video during continuous decoding and use the newly encoded information to predict the very next token. The harness could maintain continuous two-way communication with the model, passing in new observations and tool results as they arrive.</p>
+<p>Designing a general-purpose harness for full-duplex interaction and asynchronous execution, with minimal reliance on application-specific control logic, is one direction for future research.</p>
+<section class="footnotes"><h2 id="references">References</h2><ol>
+<li id="fn1" class="footnote-item"><p>ygyang. <em>Arktor</em>. github.com/ygyang11/Arktor</p>
+</li>
+<li id="fn2" class="footnote-item"><p>Anthropic (2025). <em>Raising the bar on SWE-bench Verified with Claude 3.5 Sonnet</em>. Anthropic Engineering.</p>
+</li>
+<li id="fn3" class="footnote-item"><p>OpenAI. <em>Codex</em>. github.com/openai/codex</p>
+</li>
+<li id="fn4" class="footnote-item"><p>SWE-agent. <em>mini-SWE-agent</em>. github.com/SWE-agent/mini-swe-agent</p>
+</li>
+<li id="fn5" class="footnote-item"><p>Pi contributors. <em>Pi</em>. github.com/earendil-works/pi</p>
+</li>
+<li id="fn6" class="footnote-item"><p>Ken A. (2025). <em>Writing effective tools for agents — with agents</em>. Anthropic Engineering.</p>
+</li>
+<li id="fn7" class="footnote-item"><p>Bolin, M. (2026). <em>Unrolling the Codex agent loop</em>. OpenAI.</p>
+</li>
+<li id="fn8" class="footnote-item"><p>Yang et al. (2024). <em>SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering</em>. arXiv:2405.15793.</p>
+</li>
+<li id="fn9" class="footnote-item"><p>Lindenbauer et al. (2025). <em>The Complexity Trap: Simple Observation Masking Is as Efficient as LLM Summarization for Agent Context Management</em>. arXiv:2508.21433.</p>
+</li>
+<li id="fn10" class="footnote-item"><p>Dhanorkar et al. (2026). <em>Human oversight of agentic systems in practice: Examining the oversight work, challenges, and heuristics of developers using software agents</em>. arXiv:2606.05391.</p>
+</li>
+<li id="fn11" class="footnote-item"><p>Cui et al. (2026). <em>MiniCPM-o 4.5: Towards Real-Time Full-Duplex Omni-Modal Interaction</em>. arXiv:2604.27393.</p>
+</li>
+<li id="fn12" class="footnote-item"><p>DuplexOne Team (2026). <em>DuplexOne: Real-Time Tool and Computer Use with a Single Full-Duplex Policy</em>. arXiv:2612.40869.</p>
+</li>
+<li id="fn13" class="footnote-item"><p>OpenAI (2026). <em>Meet Skydive</em>.</p>
+</li>
+</ol>
+</section>
+  </article>
+  <footer>
+    <a class="other" href="../docs/index.html">Documentation</a>
+    <a class="top" href="#top">Back to top <svg class="icon icon-up" aria-hidden="true"><use href="#up"/></svg></a>
+  </footer>
+</main>
+<div id="notice" role="status"></div>
+</body>
+</html>
