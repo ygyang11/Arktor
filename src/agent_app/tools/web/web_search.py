@@ -108,6 +108,7 @@ async def _search_serpapi(query: str, max_results: int, api_key: str) -> str:
 
 async def _search_deepseek(query: str, max_results: int, api_key: str) -> str:
     """Search using the DeepSeek Search API."""
+    invalid_response = "Error: DeepSeek returned an unreadable response."
     try:
         status, body = await http_post_json_with_retry(
             "https://api.deepseek.com/v1/tools/search",
@@ -116,6 +117,8 @@ async def _search_deepseek(query: str, max_results: int, api_key: str) -> str:
             timeout=20,
             retry=HttpRetryConfig(max_attempts=2, max_sleep=5.0),
         )
+    except UnicodeDecodeError:
+        return invalid_response
     except (aiohttp.ClientError, TimeoutError) as exc:
         return f"Error: DeepSeek request failed ({type(exc).__name__})."
     if status != 200:
@@ -124,18 +127,26 @@ async def _search_deepseek(query: str, max_results: int, api_key: str) -> str:
     try:
         raw_results = json.loads(body)["results"]
     except (json.JSONDecodeError, KeyError, TypeError):
-        return "Error: DeepSeek returned an unreadable response."
+        return invalid_response
+    if not isinstance(raw_results, list):
+        return invalid_response
     if not raw_results:
         return f"No results found for: {query}"
 
     results: list[tuple[str, str, str]] = []
     for r in raw_results[:max_results]:
+        if not isinstance(r, dict) or not all(
+            isinstance(r.get(field), str) for field in ("title", "snippet", "url")
+        ):
+            return invalid_response
+        title = r["title"]
         snippet = truncate_text_by_tokens(
-            r.get("snippet", ""),
+            r["snippet"],
             max_tokens=_CFG.max_snippet_tokens,
             suffix="...",
         )
-        results.append((r.get("title", "No title"), snippet, r.get("url", "")))
+        url = r["url"]
+        results.append((title, snippet, url))
     return _format_search_results(results)
 
 

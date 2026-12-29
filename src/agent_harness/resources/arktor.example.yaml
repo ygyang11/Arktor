@@ -56,7 +56,7 @@ search:
   provider: "tavily"            # "tavily" | "serpapi" | "deepseek"
   tavily_api_key: ""            # Tavily API key (Free credits, Request at: https://app.tavily.com/)
   serpapi_api_key: ""           # SerpAPI key (Free credits, Request at: https://serpapi.com/)
-  deepseek_api_key: ""          # DeepSeek API key (or set DEEPSEEK_API_KEY)
+  deepseek_api_key: ""          # DeepSeek API key (Request at: https://platform.deepseek.com/api_keys)
 
 # --- Document Parsing ---
 document_parser:
