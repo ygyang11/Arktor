@@ -95,10 +95,10 @@ Thank you to everyone who has helped improve Arktor!
 
 ## Community
 
-Scan the QR code with Xiaohongshu (小红书) to join our Chinese-language group for Arktor users and developers.
+Join the Arktor community to discuss agent harness design, evaluation, and training, and share your experiences building agents.
 
 <a href="https://raw.githubusercontent.com/ygyang11/Arktor/main/docs/images/xiaohongshu.png">
-  <img src="https://raw.githubusercontent.com/ygyang11/Arktor/main/docs/images/xiaohongshu.png" alt="QR code for the Arktor group on Xiaohongshu" width="256">
+  <img src="https://raw.githubusercontent.com/ygyang11/Arktor/main/docs/images/xiaohongshu.png" alt="QR code to join the Arktor community" width="256">
 </a>
 
 ## Citation

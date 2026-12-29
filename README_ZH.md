@@ -95,10 +95,10 @@ print(result.output)
 
 ## 社区
 
-用小红书扫描下方二维码，加入 Arktor 交流群，分享使用经验和开发想法。
+扫码加入 Arktor 技术交流群，一起探讨 Agent Harness、Agent Evaluation 和 Agentic Training 等方向，分享研究进展与开发实践。
 
 <a href="https://raw.githubusercontent.com/ygyang11/Arktor/main/docs/images/xiaohongshu.png">
-  <img src="https://raw.githubusercontent.com/ygyang11/Arktor/main/docs/images/xiaohongshu.png" alt="Arktor 小红书交流群二维码" width="256">
+  <img src="https://raw.githubusercontent.com/ygyang11/Arktor/main/docs/images/xiaohongshu.png" alt="Arktor 技术交流群二维码" width="256">
 </a>
 
 ## 引用
