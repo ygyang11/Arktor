@@ -1,0 +1,23 @@
+name: Bug Report
+description: Report something that isn't working as expected.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened?
+      description: Describe what happened and what you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How to reproduce
+      description: A short example, command, or sequence of steps would help us reproduce the issue.
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Arktor version, operating system, model provider, or anything else that might be relevant.
