@@ -83,6 +83,24 @@ Arktor is intentionally organized into three layers so you can modify and extend
 | [`agent_app`](https://github.com/ygyang11/Arktor/tree/main/src/agent_app) | Built-in tools for file operations, terminal execution, web search, literature search, … |
 | [`agent_cli`](https://github.com/ygyang11/Arktor/tree/main/src/agent_cli) | Terminal interaction, commands, headless execution, … |
 
+## Contributors
+
+We use Arktor in our own development and research. We're committed to maintaining it for the long term and exploring new approaches to agent design. We'd love to hear what you're building with Arktor and where it gets in your way.
+
+Whether you've found a bug, have an idea, or want to help shape the harness, see our [Contributing Guide](https://github.com/ygyang11/Arktor/blob/main/CONTRIBUTING.md) for the roadmap and contribution opportunities.
+
+Thank you to everyone who has helped improve Arktor!
+
+[![Arktor contributors](https://contrib.rocks/image?repo=ygyang11/Arktor)](https://github.com/ygyang11/Arktor/graphs/contributors)
+
+## Community
+
+Scan the QR code with Xiaohongshu (小红书) to join our Chinese-language group for Arktor users and developers.
+
+<a href="https://raw.githubusercontent.com/ygyang11/Arktor/main/docs/images/xiaohongshu.png">
+  <img src="https://raw.githubusercontent.com/ygyang11/Arktor/main/docs/images/xiaohongshu.png" alt="QR code for the Arktor group on Xiaohongshu" width="256">
+</a>
+
 ## Citation
 
 If you use Arktor in your research, please cite [Designing a General-Purpose Agent Harness](https://ygyang11.github.io/Arktor/blog/).

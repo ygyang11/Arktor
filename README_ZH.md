@@ -83,6 +83,24 @@ print(result.output)
 | [`agent_app`](https://github.com/ygyang11/Arktor/tree/main/src/agent_app) | 文件操作、终端执行、网页搜索、文献检索等内置工具 |
 | [`agent_cli`](https://github.com/ygyang11/Arktor/tree/main/src/agent_cli) | 终端交互、命令处理、Headless 执行等 |
 
+## 贡献
+
+我们在日常开发和研究中使用 Arktor，也将长期维护它，持续探索和引入前沿的 Agent 技术。我们很想知道你用 Arktor 做了什么，以及使用过程中遇到了哪些问题。
+
+欢迎反馈问题、提出想法，或一起讨论 Agent Harness 的设计。[Contributing](https://github.com/ygyang11/Arktor/blob/main/CONTRIBUTING.md) 里有我们的近期计划和可以参与的工作。
+
+感谢每一位帮助我们改进 Arktor 的朋友！
+
+[![Arktor 贡献者](https://contrib.rocks/image?repo=ygyang11/Arktor)](https://github.com/ygyang11/Arktor/graphs/contributors)
+
+## 社区
+
+用小红书扫描下方二维码，加入 Arktor 交流群，分享使用经验和开发想法。
+
+<a href="https://raw.githubusercontent.com/ygyang11/Arktor/main/docs/images/xiaohongshu.png">
+  <img src="https://raw.githubusercontent.com/ygyang11/Arktor/main/docs/images/xiaohongshu.png" alt="Arktor 小红书交流群二维码" width="256">
+</a>
+
 ## 引用
 
 如果你在研究中使用了 Arktor，欢迎引用设计文章 [Designing a General-Purpose Agent Harness](https://ygyang11.github.io/Arktor/blog/)。
