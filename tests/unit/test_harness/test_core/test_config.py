@@ -323,9 +323,11 @@ class TestSearchConfig:
     def test_blank_fields_fall_back_to_env(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("TAVILY_API_KEY", "tvly-test")
         monkeypatch.setenv("SERPAPI_API_KEY", "serp-test")
-        cfg = SearchConfig(tavily_api_key="", serpapi_api_key="")
+        monkeypatch.setenv("DEEPSEEK_API_KEY", "deepseek-test")
+        cfg = SearchConfig(tavily_api_key="", serpapi_api_key="", deepseek_api_key="")
         assert cfg.tavily_api_key == "tvly-test"
         assert cfg.serpapi_api_key == "serp-test"
+        assert cfg.deepseek_api_key == "deepseek-test"
 
 
 class TestResolveConfigHelpers:
