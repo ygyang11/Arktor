@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -21,6 +22,50 @@ class TestWebSearchValidation:
     async def test_empty_query_rejected(self) -> None:
         with pytest.raises(ToolValidationError):
             await web_search.execute(query="   ")
+
+
+class TestTavilySearch:
+    async def test_uses_content_as_snippet(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        module = sys.modules["agent_app.tools.web.web_search"]
+        cfg = SearchConfig(provider="tavily", tavily_api_key="test-key")
+
+        class _FakeClient:
+            def __init__(self, api_key: str) -> None:
+                assert api_key == "test-key"
+
+            async def search(self, query: str, max_results: int) -> dict[str, object]:
+                assert (query, max_results) == ("example", 2)
+                item = {"title": "First", "content": "Summary", "url": "https://a.com"}
+                return {"results": [item]}
+
+        monkeypatch.setattr(module, "resolve_search_config", lambda _: cfg)
+        monkeypatch.setitem(sys.modules, "tavily", SimpleNamespace(AsyncTavilyClient=_FakeClient))
+        result = await web_search.execute(query="example", max_results=2)
+
+        assert "[snippet] Summary" in result
+        assert "URL: https://a.com" in result
+
+
+class TestSerpAPISearch:
+    async def test_uses_link_as_result_url(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        module = sys.modules["agent_app.tools.web.web_search"]
+        cfg = SearchConfig(provider="serpapi", serpapi_api_key="test-key")
+
+        class _FakeSearch:
+            def __init__(self, params: dict[str, object]) -> None:
+                assert params["api_key"] == "test-key"
+                assert (params["q"], params["num"]) == ("example", 2)
+
+            def get_dict(self) -> dict[str, object]:
+                item = {"title": "First", "snippet": "Summary", "link": "https://a.com"}
+                return {"organic_results": [item]}
+
+        monkeypatch.setattr(module, "resolve_search_config", lambda _: cfg)
+        monkeypatch.setitem(sys.modules, "serpapi", SimpleNamespace(GoogleSearch=_FakeSearch))
+        result = await web_search.execute(query="example", max_results=2)
+
+        assert "[snippet] Summary" in result
+        assert "URL: https://a.com" in result
 
 
 class TestDeepSeekSearch:
