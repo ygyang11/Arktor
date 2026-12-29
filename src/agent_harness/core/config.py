@@ -47,6 +47,7 @@ class _EnvVars:
     ANTHROPIC_API_KEY = "ANTHROPIC_API_KEY"
     TAVILY_API_KEY = "TAVILY_API_KEY"
     SERPAPI_API_KEY = "SERPAPI_API_KEY"
+    DEEPSEEK_API_KEY = "DEEPSEEK_API_KEY"
     MINERU_API_KEY = "MINERU_API_KEY"
     PADDLEOCR_API_KEY = "PADDLEOCR_API_KEY"
     ARKTOR_LLM_PROVIDER = "ARKTOR_LLM_PROVIDER"
@@ -164,11 +165,12 @@ class MemoryConfig(BaseModel):
 class SearchConfig(BaseModel):
     """Configuration for search providers."""
 
-    provider: str = "tavily"  # "tavily" | "serpapi"
+    provider: str = "tavily"  # "tavily" | "serpapi" | "deepseek"
     tavily_api_key: str | None = None
     serpapi_api_key: str | None = None
+    deepseek_api_key: str | None = None
 
-    @field_validator("tavily_api_key", "serpapi_api_key", mode="before")
+    @field_validator("tavily_api_key", "serpapi_api_key", "deepseek_api_key", mode="before")
     @classmethod
     def _unset_to_none(cls, value: str | None) -> str | None:
         return _unset_to_none(value)
@@ -178,6 +180,8 @@ class SearchConfig(BaseModel):
             self.tavily_api_key = os.environ.get(_EnvVars.TAVILY_API_KEY, "").strip() or None
         if self.serpapi_api_key is None:
             self.serpapi_api_key = os.environ.get(_EnvVars.SERPAPI_API_KEY, "").strip() or None
+        if self.deepseek_api_key is None:
+            self.deepseek_api_key = os.environ.get(_EnvVars.DEEPSEEK_API_KEY, "").strip() or None
 
 
 class DocumentParserConfig(BaseModel):

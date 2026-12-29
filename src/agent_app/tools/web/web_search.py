@@ -2,12 +2,16 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 from dataclasses import dataclass
+
+import aiohttp
 
 from agent_harness.core.config import resolve_search_config
 from agent_harness.core.errors import ToolValidationError
 from agent_harness.tool.decorator import tool
+from agent_harness.utils.http_retry import HttpRetryConfig, http_post_json_with_retry
 from agent_harness.utils.token_counter import truncate_text_by_tokens
 
 logger = logging.getLogger(__name__)
@@ -102,6 +106,50 @@ async def _search_serpapi(query: str, max_results: int, api_key: str) -> str:
     return _format_search_results(results)
 
 
+async def _search_deepseek(query: str, max_results: int, api_key: str) -> str:
+    """Search using the DeepSeek Search API."""
+    invalid_response = "Error: DeepSeek returned an unreadable response."
+    try:
+        status, body = await http_post_json_with_retry(
+            "https://api.deepseek.com/v1/tools/search",
+            headers={"Authorization": f"Bearer {api_key}"},
+            json_body={"query": query, "count": max_results},
+            timeout=20,
+            retry=HttpRetryConfig(max_attempts=2, max_sleep=5.0),
+        )
+    except UnicodeDecodeError:
+        return invalid_response
+    except (aiohttp.ClientError, TimeoutError) as exc:
+        return f"Error: DeepSeek request failed ({type(exc).__name__})."
+    if status != 200:
+        return f"Error: DeepSeek API returned HTTP {status}."
+
+    try:
+        raw_results = json.loads(body)["results"]
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return invalid_response
+    if not isinstance(raw_results, list):
+        return invalid_response
+    if not raw_results:
+        return f"No results found for: {query}"
+
+    results: list[tuple[str, str, str]] = []
+    for r in raw_results[:max_results]:
+        if not isinstance(r, dict) or not all(
+            isinstance(r.get(field), str) for field in ("title", "snippet", "url")
+        ):
+            return invalid_response
+        title = r["title"]
+        snippet = truncate_text_by_tokens(
+            r["snippet"],
+            max_tokens=_CFG.max_snippet_tokens,
+            suffix="...",
+        )
+        url = r["url"]
+        results.append((title, snippet, url))
+    return _format_search_results(results)
+
+
 @tool(executor_timeout=_CFG.executor_timeout)
 async def web_search(query: str, max_results: int = 5) -> str:
     """Search the web and return result snippets with URLs.
@@ -130,5 +178,10 @@ async def web_search(query: str, max_results: int = 5) -> str:
         if not api_key:
             return "Error: web search is not configured (no provider API key set)."
         return await _search_serpapi(query, max_results, api_key)
+    elif provider == "deepseek":
+        api_key = cfg.deepseek_api_key or ""
+        if not api_key:
+            return "Error: web search is not configured (no provider API key set)."
+        return await _search_deepseek(query, max_results, api_key)
     else:
         return "Error: web search provider is misconfigured."
