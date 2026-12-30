@@ -63,6 +63,12 @@ class FileSession(BaseSession):
             return False
         return (self._dir / f"{session_id}.json").exists()
 
+    async def get_session_meta(self, session_id: str) -> SessionMeta | None:
+        if not self._is_valid_id(session_id):
+            return None
+        state = await FileSession(session_id, path=self._dir).load_state()
+        return SessionMeta.from_state(state) if state is not None else None
+
     async def list_states(self) -> list[SessionMeta]:
         metas: list[SessionMeta] = []
         for fp in self._dir.glob("*.json"):

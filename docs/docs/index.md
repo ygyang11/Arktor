@@ -17,7 +17,7 @@ For project-specific settings, save a copy of the [configuration template](../..
 
 ### Interactive
 
-Run `arktor` to start a session, `arktor -c` to continue the latest one, or `arktor -r <id>` to resume a specific session.
+Run `arktor` to start a session, `arktor -c` to continue the latest one, or `arktor -r <id>` to resume a specific session. Resumption and `/resume` session listings are scoped to the current working directory. Older sessions without working-directory information remain accessible.
 
 Reference files and directories with `@`, run shell commands with `!`, and type `/` to browse all available commands. Here are a few common ones.
 

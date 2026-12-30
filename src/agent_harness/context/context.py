@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from agent_harness.context.state import StateManager
@@ -137,6 +138,7 @@ class AgentContext:
             variables_global=self.variables.get_all(Scope.GLOBAL),
             agent_state=self.state.current.value,
             metadata=meta,
+            cwd=str(Path.cwd().resolve()),
         )
 
     async def restore_from_state(self, state: SessionState, system_prompt: str = "") -> None:

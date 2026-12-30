@@ -8,6 +8,7 @@ import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from agent_app.observability import file_freshness
@@ -16,7 +17,7 @@ from agent_cli.runtime.goal import mode as goal_mode
 from agent_harness.agent.base import BaseAgent
 from agent_harness.approval.policy import ApprovalPolicy
 from agent_harness.core.message import Message, Role
-from agent_harness.session.base import BaseSession, SessionState
+from agent_harness.session.base import BaseSession, SessionMeta, SessionState
 from agent_harness.session.file_session import FileSession
 
 if TYPE_CHECKING:
@@ -80,6 +81,11 @@ def set_messages(agent: BaseAgent, messages: list[Message]) -> None:
     agent.context.short_term_memory.replace_messages(messages)
 
 
+def session_matches_cwd(meta: SessionMeta) -> bool:
+    """Include legacy sessions with no recorded working directory."""
+    return meta.cwd is None or Path(meta.cwd).resolve() == Path.cwd().resolve()
+
+
 async def resolve_session_id(
     args: argparse.Namespace, probe: FileSession,
 ) -> str | None:
@@ -106,15 +112,19 @@ async def resolve_session_id(
         if not await probe.has_session(resume_id):
             print(f"arktor: session not found: {resume_id}", file=sys.stderr)
             return None
+        meta = await probe.get_session_meta(resume_id)
+        if meta is not None and not session_matches_cwd(meta):
+            print(f"arktor: session belongs to another directory: {resume_id}", file=sys.stderr)
+            return None
         return resume_id
     if args.resume_latest:
         # Limitation: list_states() silently drops unparseable files. If the
         # most-recently-saved session got corrupted, -c falls back to the
         # next readable one without surfacing it. Use -r <id> if you need
         # explicit corruption reporting on a specific session.
-        metas = await probe.list_states()
+        metas = [m for m in await probe.list_states() if session_matches_cwd(m)]
         if not metas:
-            print("arktor: no prior session found", file=sys.stderr)
+            print("arktor: no prior session found in the current directory", file=sys.stderr)
             return None
         return metas[0].session_id
     return str(uuid.uuid4())
