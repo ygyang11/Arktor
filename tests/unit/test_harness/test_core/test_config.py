@@ -199,15 +199,13 @@ class TestHarnessConfig:
         assert cfg.llm.temperature == 0.5
         assert cfg.llm.max_tokens == 2048
 
-    def test_from_env_verbose(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setenv("ARKTOR_VERBOSE", "true")
+    @pytest.mark.parametrize(("value", "expected"), [("true", True), ("no", False)])
+    def test_from_env_verbose(
+        self, monkeypatch: pytest.MonkeyPatch, value: str, expected: bool,
+    ) -> None:
+        monkeypatch.setenv("ARKTOR_VERBOSE", value)
         cfg = HarnessConfig.from_env()
-        assert cfg.verbose is True
-
-    def test_from_env_verbose_false(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setenv("ARKTOR_VERBOSE", "no")
-        cfg = HarnessConfig.from_env()
-        assert cfg.verbose is False
+        assert cfg.verbose is expected
 
     def test_from_env_tracing(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("ARKTOR_TRACING_ENABLED", "0")
