@@ -28,9 +28,11 @@ def _args(*argv: str) -> argparse.Namespace:
     return _build_parser().parse_args(list(argv))
 
 
-async def _save(dir_: Path, sid: str, updated_at: datetime) -> None:
+async def _save(
+    dir_: Path, sid: str, updated_at: datetime, cwd: str | None = None,
+) -> None:
     backend = FileSession(sid, path=dir_)
-    state = SessionState(session_id=sid)
+    state = SessionState(session_id=sid, cwd=cwd)
     state.created_at = updated_at
     state.updated_at = updated_at
     await backend.save_state(state)
@@ -68,6 +70,45 @@ async def test_resume_existing_id_returns_id(session_dir: Path) -> None:
 
     sid = await resolve_session_id(_args("-r", "kept"), probe)
     assert sid == "kept"
+
+
+async def test_continue_scopes_sessions_to_current_directory(
+    session_dir: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    project = session_dir / "project"
+    project.mkdir()
+    monkeypatch.chdir(project)
+    now = datetime.now()
+    await _save(session_dir, "local", now, str(project))
+    await _save(session_dir, "foreign", now + timedelta(hours=1), str(session_dir))
+    probe = FileSession("_probe")
+
+    assert await resolve_session_id(_args("-c"), probe) == "local"
+    await _save(session_dir, "legacy", now + timedelta(hours=2))
+    assert await resolve_session_id(_args("-c"), probe) == "legacy"
+
+
+async def test_continue_with_only_foreign_sessions(
+    session_dir: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    await _save(session_dir, "foreign", datetime.now(), str(session_dir))
+    assert await resolve_session_id(_args("-c"), FileSession("_probe")) is None
+    assert "current directory" in capsys.readouterr().err
+
+
+async def test_explicit_resume_scopes_sessions_by_directory(
+    session_dir: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    now = datetime.now()
+    await _save(session_dir, "local", now, str(Path.cwd()))
+    await _save(session_dir, "foreign", now, str(session_dir))
+    await _save(session_dir, "legacy", now)
+    probe = FileSession("_probe")
+
+    assert await resolve_session_id(_args("-r", "local"), probe) == "local"
+    assert await resolve_session_id(_args("-r", "legacy"), probe) == "legacy"
+    assert await resolve_session_id(_args("-r", "foreign"), probe) is None
+    assert "another directory" in capsys.readouterr().err
 
 
 async def test_session_id_invalid_returns_none(

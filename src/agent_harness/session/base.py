@@ -34,6 +34,7 @@ class SessionState(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
     created_at: datetime = Field(default_factory=datetime.now)
     updated_at: datetime = Field(default_factory=datetime.now)
+    cwd: str | None = None
 
 
 class SessionMeta(BaseModel):
@@ -44,6 +45,7 @@ class SessionMeta(BaseModel):
     updated_at: datetime
     message_count: int
     first_user_preview: str = ""
+    cwd: str | None = None
 
     @classmethod
     def from_state(cls, state: SessionState) -> SessionMeta:
@@ -53,6 +55,7 @@ class SessionMeta(BaseModel):
             updated_at=state.updated_at,
             message_count=len(state.messages),
             first_user_preview=_first_user_text(state.messages),
+            cwd=state.cwd,
         )
 
 
@@ -94,6 +97,10 @@ class BaseSession(ABC):
 
     @abstractmethod
     async def list_states(self) -> list[SessionMeta]: ...
+
+    async def get_session_meta(self, session_id: str) -> SessionMeta | None:
+        """Find metadata for a saved session without changing the active session."""
+        return next((m for m in await self.list_states() if m.session_id == session_id), None)
 
 
 def resolve_session(session: str | BaseSession | None) -> BaseSession | None:

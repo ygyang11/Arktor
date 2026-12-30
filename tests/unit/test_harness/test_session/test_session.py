@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from agent_harness.context.context import AgentContext
 from agent_harness.core.message import Message, ToolCall
 from agent_harness.session.base import BaseSession, SessionState, resolve_session
 from agent_harness.session.file_session import FileSession
@@ -75,6 +76,24 @@ class TestFileSession:
         loaded = await session2.load_state()
         assert loaded is not None
         assert loaded.messages[0].content == "hello"
+
+    async def test_snapshot_records_cwd_and_lists_metadata(self, tmp_path: Path) -> None:
+        state = AgentContext().to_session_state("s1")
+        assert state.cwd == str(Path.cwd().resolve())
+        backend = FileSession("s1", path=tmp_path)
+        await backend.save_state(state)
+        probe = FileSession("_probe", path=tmp_path)
+        assert (await probe.list_states())[0].cwd == state.cwd
+        meta = await probe.get_session_meta("s1")
+        assert meta is not None and meta.cwd == state.cwd
+        assert probe.session_id == "_probe"
+
+    async def test_legacy_session_without_cwd(self, tmp_path: Path) -> None:
+        (tmp_path / "legacy.json").write_text('{"session_id": "legacy"}', encoding="utf-8")
+        backend = FileSession("legacy", path=tmp_path)
+        state = await backend.load_state()
+        assert state is not None and state.cwd is None
+        assert (await backend.list_states())[0].cwd is None
 
     async def test_corrupted_file_returns_none(self, tmp_path: Path) -> None:
         session = FileSession("s1", path=tmp_path)
